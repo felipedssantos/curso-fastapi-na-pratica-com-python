@@ -12,6 +12,7 @@ from app.main import app
 
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["SECRET_KEY"] = "7wf8e7fh8w7eyfwyf98asyuf0"
+os.environ["CORS_ORIGINS"] = '["http://localhost:3000", "http://127.0.0.1:3000"]'
 
 
 test_engine = create_engine(

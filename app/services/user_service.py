@@ -3,6 +3,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.exceptions import EmailAlreadyRegisteredError
 from app.models import User
 from app.schemas import UserCreate
 from app.security import hash_password, verify_password
@@ -16,6 +17,9 @@ def get_user_by_email(db: Session, email: str) -> User | None:
 
 def create_user(db: Session, user_in: UserCreate) -> User:
     """Cria um usuário no banco de dados já com a senha criptografada"""
+
+    if get_user_by_email(db, user_in.email) is not None:
+        raise EmailAlreadyRegisteredError(user_in.email)
 
     user = User(
         email=user_in.email.lower(),

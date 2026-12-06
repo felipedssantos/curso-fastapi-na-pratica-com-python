@@ -5,7 +5,7 @@ class Settings(BaseSettings):
 
     app_name: str = "API de Filmes"
 
-    app_version: str = "0.8.0"
+    app_version: str = "0.10.0"
 
     debug: bool = False
 
@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     algorithm: str = "HS256"
 
     access_token_expire_minutes: int = 30
+
+    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
     model_config = SettingsConfigDict(
         env_file=".env",

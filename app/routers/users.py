@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
 from app.dependencies import CurrentUser, DbSession
 from app.schemas import UserCreate, UserResponse
@@ -14,12 +14,6 @@ router = APIRouter(prefix="/users", tags=["Usuários"])
     summary="Cria uma conta de usuário",
 )
 def create_user(user_in: UserCreate, db: DbSession):
-
-    existing_user = user_service.get_user_by_email(db, user_in.email)
-
-    if existing_user is not None:
-        raise HTTPException(status_code=409, detail="Este e-mail já está cadastrado!")
-
     return user_service.create_user(db, user_in)
 
 

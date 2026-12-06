@@ -44,3 +44,4 @@ def test_get_movie_not_found(client):
     response = client.get("/movies/999")
 
     assert response.status_code == 404
+    assert response.json() == {"detail": "Filme 999 não encontrado"}

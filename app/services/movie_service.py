@@ -3,6 +3,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.exceptions import MovieNotFoundError
 from app.models import Movie
 from app.schemas import MovieCreate, MoviePatch, MovieUpdate
 
@@ -26,12 +27,19 @@ def list_movies(
     return list(db.scalars(query).all())
 
 
-def get_movie(db: Session, movie_id: int) -> Movie | None:
-    return db.get(Movie, movie_id)
+def get_movie(db: Session, movie_id: int) -> Movie:
+    movie = db.get(Movie, movie_id)
+
+    if movie is None:
+        raise MovieNotFoundError(movie_id)
+
+    return movie
 
 
-def update_movie(db: Session, movie: Movie, movie_in: MovieUpdate) -> Movie:
-    
+def update_movie(db: Session, movie_id: int, movie_in: MovieUpdate) -> Movie:
+
+    movie = get_movie(db, movie_id)
+
     for field, value in movie_in.model_dump().items():
         setattr(movie, field, value)
 
@@ -40,7 +48,11 @@ def update_movie(db: Session, movie: Movie, movie_in: MovieUpdate) -> Movie:
 
     return movie
 
-def patch_movie(db: Session, movie: Movie, movie_in: MoviePatch) -> Movie:
+
+def patch_movie(db: Session, movie_id: int, movie_in: MoviePatch) -> Movie:
+
+    movie = get_movie(db, movie_id)
+
     for field, value in movie_in.model_dump(exclude_unset=True).items():
         setattr(movie, field, value)
 
@@ -50,13 +62,16 @@ def patch_movie(db: Session, movie: Movie, movie_in: MoviePatch) -> Movie:
 
 
 def create_movie(db: Session, movie_in: MovieCreate) -> Movie:
-    
+
     movie = Movie(**movie_in.model_dump())
     db.add(movie)
     db.commit()
     db.refresh(movie)
     return movie
 
-def delete_movie(db: Session, movie: Movie):
+
+def delete_movie(db: Session, movie_id: int):
+    movie = get_movie(db, movie_id)
+
     db.delete(movie)
     db.commit()
