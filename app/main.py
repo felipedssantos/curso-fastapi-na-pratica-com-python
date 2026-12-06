@@ -2,12 +2,16 @@ from fastapi import FastAPI
 
 from app.database import Base, engine
 from app.routers import movies
+from app.config import settings
 
 Base.metadata.create_all(bind=engine)
 
 
 app = FastAPI(
-    title="API de Filmes",
+    title=settings.app_name,
+    description="API para consulta de filmes. Projeto do curso FastAPI na prática",
+    version=settings.app_version,
+    debug=settings.debug
 )
 
 
