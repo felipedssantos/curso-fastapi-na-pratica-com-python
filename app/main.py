@@ -3,7 +3,6 @@ import time
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import Base, engine
 from app.routers import movies, users, auth
 from app.config import settings
 from app.exceptions import register_exception_handlers
@@ -47,3 +46,8 @@ app.include_router(users.router)
 @app.get("/", tags=["Início"], summary="Mensagem de boas vindas")
 def root():
     return {"message": "Bem-vindo à API de Filmes!"}
+
+
+@app.get("/health", tags=["Início"], summary="Verifica se a API está no AR")
+async def health():
+    return {"status": "ok"}

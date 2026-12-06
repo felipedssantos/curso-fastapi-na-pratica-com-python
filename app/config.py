@@ -5,7 +5,7 @@ class Settings(BaseSettings):
 
     app_name: str = "API de Filmes"
 
-    app_version: str = "0.10.0"
+    app_version: str = "1.0.0"
 
     debug: bool = False
 
