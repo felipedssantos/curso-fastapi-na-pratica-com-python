@@ -1,0 +1,13 @@
+# Bibliotecas do projeto. Instale com: pip install -r requirements.txt
+# FastAPI com extras (uvicorn incluso). >= significa "esta versão ou mais recente"
+fastapi[standard]>=0.115
+# SQLAlchemy 2.0: conversa com o banco de dados usando objetos Python
+sqlalchemy>=2.0
+# Lê as configurações do .env e confere os tipos
+pydantic-settings>=2.5
+# Gera e confere hashes de senha (Argon2)
+pwdlib[argon2]>=0.2
+# Cria e valida tokens JWT
+pyjwt>=2.8
+# Controla as mudanças no banco (migrações)
+alembic>=1.13

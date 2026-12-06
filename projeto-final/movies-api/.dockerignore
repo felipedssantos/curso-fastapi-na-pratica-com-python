@@ -1,0 +1,17 @@
+# Arquivos que NÃO entram na imagem Docker (deixa a imagem menor e mais segura)
+.venv/
+venv/
+.git/
+.gitignore
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.db
+*.sqlite3
+data/
+tests/
+.vscode/
+.idea/
+Dockerfile
+docker-compose.yml

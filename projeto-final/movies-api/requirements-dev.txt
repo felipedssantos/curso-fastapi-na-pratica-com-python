@@ -1,0 +1,4 @@
+# Dependências para desenvolver e testar. Inclui tudo de requirements.txt.
+-r requirements.txt  # inclui as dependências principais
+# Ferramenta de testes automatizados
+pytest>=8.0
