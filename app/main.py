@@ -1,6 +1,6 @@
 from typing import Annotated
-from fastapi import FastAPI, Query, HTTPException, status
-from app.schemas import MovieResponse, MovieCreate
+from fastapi import FastAPI, Query, HTTPException, status, Response
+from app.schemas import MovieResponse, MovieCreate, MovieUpdate, MoviePatch
 
 from sqlalchemy import func, select
 
@@ -44,13 +44,49 @@ def list_movies(
 
 @app.get("/movies/{movie_id}", response_model=MovieResponse, tags=["Filmes"], summary="Buscar um filme pelo ID")
 def get_movie(movie_id: int):
-    for movie in MOVIES:
-        if movie["id"] == movie_id:
-            return movie
+    with SessionLocal() as db:
+        movie = db.get(Movie, movie_id)
 
-    raise HTTPException(status_code=404, detail="Filme não encontrado")
+        if movie is None:
+            raise HTTPException(status_code=404, detail="Filme não encontrado")
 
-@app.post("/movies", response_model=MovieResponse, status_code=status.HTTP_201_CREATED, tags=["Filmes"], summary="Cadastra um filme",)
+        return movie
+
+
+@app.put("/movies/{movie_id}", response_model=MovieResponse, tags=["Filmes"], summary="Atualiza dados do filme (PUT)")
+def update_movie(movie_id: int, movie_in: MovieUpdate):
+    with SessionLocal() as db:
+        movie = db.get(Movie, movie_id)
+
+        if movie is None:
+            raise HTTPException(status_code=404, detail="Filme não encontrado")
+
+        for field, value in movie_in.model_dump().items():
+            setattr(movie, field, value)
+
+        db.commit()
+        db.refresh(movie)
+
+        return movie
+
+@app.patch("/movies/{movie_id}", response_model=MovieResponse, tags=["Filmes"], summary="Atualiza alguns dados do filme (PATCH)")
+def patch_movie(movie_id: int, movie_in: MoviePatch):
+    with SessionLocal() as db:
+        movie = db.get(Movie, movie_id)
+
+        if movie is None:
+            raise HTTPException(status_code=404, detail="Filme não encontrado")
+
+        for field, value in movie_in.model_dump(exclude_unset=True).items():
+            setattr(movie, field, value)
+
+        db.commit()
+        db.refresh(movie)
+        return movie
+
+
+
+@app.post("/movies", response_model=MovieResponse, status_code=status.HTTP_201_CREATED, tags=["Filmes"], summary="Cadastra um filme")
 def create_movie(movie: MovieCreate):
     with SessionLocal() as db:
         db_movie = Movie(**movie.model_dump())
@@ -58,3 +94,16 @@ def create_movie(movie: MovieCreate):
         db.commit()
         db.refresh(db_movie)
         return db_movie
+
+@app.delete("/movies/{movie_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["Filmes"], summary="Remove um filme")
+def delete_movie(movie_id: int):
+    with SessionLocal() as db:
+        movie = db.get(Movie, movie_id)
+
+        if movie is None:
+            raise HTTPException(status_code=404, detail="Filme não encontrado")
+
+        db.delete(movie)
+        db.commit()
+    
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
