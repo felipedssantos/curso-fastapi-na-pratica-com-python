@@ -13,3 +13,4 @@ class Movie(Base):
     genre: Mapped[str] = mapped_column(String(50), index=True)
     year: Mapped[int]
     rating: Mapped[float | None]
+    synopsis: Mapped[str | None] = mapped_column(String(1000))

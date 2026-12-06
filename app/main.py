@@ -8,9 +8,6 @@ from app.routers import movies, users, auth
 from app.config import settings
 from app.exceptions import register_exception_handlers
 
-Base.metadata.create_all(bind=engine)
-
-
 app = FastAPI(
     title=settings.app_name,
     description="API para consulta de filmes. Projeto do curso FastAPI na prática",
