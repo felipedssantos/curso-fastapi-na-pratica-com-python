@@ -1,5 +1,6 @@
 from typing import Annotated
-from fastapi import FastAPI, Query, HTTPException
+from fastapi import FastAPI, Query, HTTPException, status
+from app.schemas import MovieResponse, MovieCreate
 
 app = FastAPI(
     title="API de Filmes",
@@ -78,7 +79,7 @@ async def root():
     return {"message": "Bem-vindo à API de Filmes!"}
 
 
-@app.get("/movies", tags=["Filmes"], summary="Lista de filmes")
+@app.get("/movies", response_model=list[MovieResponse], tags=["Filmes"], summary="Lista de filmes")
 async def list_movies(
     genre: str | None = None,
     year: int | None = None,
@@ -99,10 +100,17 @@ async def list_movies(
     return result[skip : skip + limit]
 
 
-@app.get("/movies/{movie_id}", tags=["Filmes"], summary="Buscar um filme pelo ID")
+@app.get("/movies/{movie_id}", response_model=MovieResponse, tags=["Filmes"], summary="Buscar um filme pelo ID")
 async def get_movie(movie_id: int):
     for movie in MOVIES:
         if movie["id"] == movie_id:
             return movie
 
     raise HTTPException(status_code=404, detail="Filme não encontrado")
+
+@app.post("/movies", response_model=MovieResponse, status_code=status.HTTP_201_CREATED, tags=["Filmes"], summary="Cadastra um filme",)
+async def create_movie(movie: MovieCreate):
+    new_id = max(item["id"] for item in MOVIES) + 1 if MOVIES else 1
+    new_movie = {"id": new_id, **movie.model_dump()}
+    MOVIES.append(new_movie)
+    return new_movie
