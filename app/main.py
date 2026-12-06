@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from app.database import Base, engine
-from app.routers import movies, users
+from app.routers import movies, users, auth
 from app.config import settings
 
 Base.metadata.create_all(bind=engine)
@@ -14,7 +14,7 @@ app = FastAPI(
     debug=settings.debug,
 )
 
-
+app.include_router(auth.router)
 app.include_router(movies.router)
 app.include_router(users.router)
 

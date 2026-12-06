@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.models import User
 from app.schemas import UserCreate
-from app.security import hash_password
+from app.security import hash_password, verify_password
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
@@ -25,4 +25,18 @@ def create_user(db: Session, user_in: UserCreate) -> User:
     db.add(user)
     db.commit()
     db.refresh(user)
+    return user
+
+
+def authenticate_user(db: Session, email: str, password: str) -> User | None:
+    """Devolve o usuário caso o e-mail e a senha estiverem corretos; caso contrário devolve None"""
+
+    user = get_user_by_email(db, email)
+
+    if user is None:
+        return None
+
+    if not verify_password(password, user.hashed_password):
+        return None
+
     return user

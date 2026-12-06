@@ -1,5 +1,6 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class Settings(BaseSettings):
 
     app_name: str = "API de Filmes"
@@ -7,8 +8,14 @@ class Settings(BaseSettings):
     app_version: str = "0.8.0"
 
     debug: bool = False
-    
+
     database_url: str = "sqlite:///./movies.db"
+
+    secret_key: str
+
+    algorithm: str = "HS256"
+
+    access_token_expire_minutes: int = 30
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -17,4 +24,4 @@ class Settings(BaseSettings):
     )
 
 
-settings = Settings()
+settings = Settings()  # pyright: ignore[reportCallIssue]
